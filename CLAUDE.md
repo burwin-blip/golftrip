@@ -910,6 +910,16 @@ before `OFFICIAL_OVER_RSVP_FROM` (data.js) use `allHandicapSnapshots`, so earlie
 boards are reproduced exactly as published. **Movement arrows** compare with the
 board as it stood just before the latest GHIN check-in. **"Last updated"** shows the
 latest GHIN check-in date (`checkInAsOf`), not RSVP days.
+**Playing first (owner's rule, from the 1 Dec 2026 check-in;
+`POWER_RANKING_PLAYING_FIRST_FROM`, earlier boards unchanged):** rounds and
+differentials only count while their check-in is fresh (≤ `POWER_RANKING_STALE_DAYS`
+old), so an old check-in's rounds expire (Michael Herring's August 13 rounds stopped
+carrying him at #1). Anyone posting rounds NOW ranks above everyone who isn't
+(tier 0), whatever their trip history. **Rookies** (no Annual played) are rated on
+recent form vs index ONLY, so no St George result and no index history can't move
+them; with no current form they fall back to what they have. A rookie's FIRST GHIN
+entry (no seed before it) counts as official and replaces his RSVP number
+(`officialCheckIns` in data.js = any file entry after the seed date).
 **Commissioner's adjustment** (owner's rule, in `rankingAsOf()`): Ben Urwin can
 never be #1. If he computes top, he swaps with #2, on every board so the arrows
 stay consistent. It's deliberate and deliberately not shown on the site; delete

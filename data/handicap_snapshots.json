@@ -256,5 +256,99 @@
     "rounds": 3,
     "avgDifferential": 17.2,
     "note": "GA Handicap app. Steady improvement: 18.9 → 18.8 → 18.6 → 18.0. Differentials 15.3 (28 Sep, Cumberland CGC), 18.2 (31 Aug, Cumberland CGC), 18.1 (1 Aug, Hawks Nest GC). Form at or slightly better than his index."
+  },
+  {
+    "player": "ben-urwin",
+    "date": "2026-12-01",
+    "index": 2.6,
+    "low": 2.6,
+    "homeClub": "EClub South Bay",
+    "rounds": 8,
+    "note": "Down from 4.8, the biggest move in the field's history. New Low HI 2.6, set 11/27/2026. Now at EClub South Bay. 42 scores posted in 2026; last 90 days: Nov 80*, 71*, 84; Oct 78*, 80, 73*; Sep 78*, 80."
+  },
+  {
+    "player": "anthony-herring",
+    "date": "2026-12-01",
+    "index": 10.9,
+    "low": 10.9,
+    "rounds": 1,
+    "avgDifferential": 9.7,
+    "note": "Down from 11.4, a new Low HI. Back from a full stall: his first round since June, an 80 in November (69.3/125, 9.7 differential), well under his index."
+  },
+  {
+    "player": "tanner-curley",
+    "date": "2026-12-01",
+    "system": "ghin",
+    "index": 6.0,
+    "low": 5.7,
+    "homeClub": "EClub San Francisco",
+    "rounds": 5,
+    "avgDifferential": 11.7,
+    "note": "Index 6.0 (from 5.9). Activity up from 2 to 5 rounds: Nov 88 (16.9), Oct 77* (3.0, an elite round), Oct 84 (10.8), Oct 81C (8.3), Sep 93 (19.4)."
+  },
+  {
+    "player": "alan-lozer",
+    "date": "2026-12-01",
+    "index": 4.9,
+    "low": 4.9,
+    "rounds": 7,
+    "avgDifferential": 8.7,
+    "note": "Down from 5.0, a new Low HI. Steady and active: Oct 79* (5.4), Oct 85 (9.4), plus five September rounds (12.1, 5.9, 11.1, 10.4, 6.4)."
+  },
+  {
+    "player": "rupert-pedler",
+    "date": "2026-12-01",
+    "index": 19.2,
+    "low": 18.8,
+    "rounds": 2,
+    "avgDifferential": 24.1,
+    "note": "Down from 19.4. Index trending gently down, form grim: Nov 105 (29.7, rough), Oct 95* (18.5)."
+  },
+  {
+    "player": "scott-benesh",
+    "date": "2026-12-01",
+    "index": 3.5,
+    "homeClub": "Shady Oaks CC",
+    "rounds": 2,
+    "avgDifferential": 6.3,
+    "note": "Index unchanged. Two September rounds in the window (6.5 and 6.0); nothing posted in October or November."
+  },
+  {
+    "player": "tom-brunskill",
+    "date": "2026-12-01",
+    "index": 14.0,
+    "rounds": 0,
+    "note": "Index unchanged. Nothing posted since August: fully quiet."
+  },
+  {
+    "player": "colton-mckivitz",
+    "date": "2026-12-01",
+    "system": "ghin",
+    "index": 12.8,
+    "homeClub": "NCGA GC",
+    "rounds": 1,
+    "avgDifferential": 16.1,
+    "note": "Index unchanged. One round in the window, the September 91 (16.1); nothing new since."
+  },
+  {
+    "player": "ben-dowdell",
+    "date": "2026-12-01",
+    "system": "ghin",
+    "index": 9.7,
+    "low": 9.7,
+    "homeClub": "Florida GC",
+    "rounds": 2,
+    "avgDifferential": 20.4,
+    "note": "First real GHIN check-in (USGA / Florida GC), replacing the self-reported RSVP figure. Two September rounds in the window: a 100 (26.4) and a nine-hole 44 (14.4). Best recent form, just outside the window: an August 76 (6.9)."
+  },
+  {
+    "player": "steve-urwin",
+    "date": "2026-12-01",
+    "system": "ga",
+    "index": 17.7,
+    "homeClub": "Hawks Nest GC",
+    "rounds": 6,
+    "avgDifferential": 20.1,
+    "note": "GA Handicap app. Down from 18.0: 18.8 → 18.6 → 18.0 → 17.7 (read from the app's prior-handicap column, accurate to ~0.1). Most active this check-in: 23.0 (16 Nov, Cumberland), 21.3 (11 Nov), 17.1 (21 Oct, Hawks Nest, his best, better than his index), 23.9 (12 Oct), 20.1 (5 Oct), 15.3 (28 Sep)."
   }
 ]

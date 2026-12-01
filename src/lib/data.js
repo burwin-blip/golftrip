@@ -105,7 +105,8 @@ function validateHandicapSnapshots(rows, validPlayerIds) {
 // nothing in the file is ever replaced; see scripts/pull-rsvp.mjs).
 // OFFICIAL BEATS SELF-REPORTED (owner's rule, effective with the 28 Sept 2026
 // check-in): a player with an official GHIN / GA check-in beyond their St George
-// seed (more than one entry in handicap_snapshots.json) is rated on the official
+// seed (any entry in handicap_snapshots.json dated after the St George seed day —
+// including a rookie's FIRST, with no seed before it) is rated on the official
 // numbers only; their RSVP handicaps are ignored. Players with just the seed (or
 // none — a new bloke from "I'm not listed") still use their RSVP number, the best
 // we have until their first official check-in.
@@ -115,9 +116,9 @@ function validateHandicapSnapshots(rows, validPlayerIds) {
 //                          previous board (and its arrows) is exactly what was
 //                          published at the time
 export const OFFICIAL_OVER_RSVP_FROM = '2026-09-28';
+const ST_GEORGE_SEED_DATE = '2026-03-13';
 const officialCheckIns = new Set(
-  [...new Set(rawHandicapSnapshots.map((s) => s.player))]
-    .filter((pid) => rawHandicapSnapshots.filter((s) => s.player === pid).length > 1),
+  rawHandicapSnapshots.filter((s) => s.date > ST_GEORGE_SEED_DATE).map((s) => s.player),
 );
 const allHandicapSnapshots = validateHandicapSnapshots(
   [...rawHandicapSnapshots, ...(rsvp.snapshots || [])],
