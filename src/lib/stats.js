@@ -1043,17 +1043,23 @@ export const POWER_RANKING_WEIGHTS = {
 };
 export const POWER_RANKING_TREND_DAYS = 90;  // window for the index-trend component
 export const POWER_RANKING_STALE_DAYS = 35;  // a check-in older than this (vs the newest) is "stale"
-// PLAYING FIRST (owner's rule, from the 1 Dec 2026 check-in; earlier boards are
-// reproduced as published). From this date:
-//   - Rounds and differentials only count while the check-in carrying them is
-//     fresh (within POWER_RANKING_STALE_DAYS of the board). An old check-in's
-//     rounds expire: that player has 0 activity and no current form.
-//   - Anyone posting rounds now ranks above everyone who isn't, whatever their
-//     history (a bloke playing every week beats a trip veteran who's gone quiet).
-//   - Rookies (no Annual played yet) are rated on recent form vs their index ONLY,
-//     so having no St George result or no index history can't move them. With no
-//     current form they fall back to whatever components they have.
-export const POWER_RANKING_PLAYING_FIRST_FROM = '2026-12-01';
+// FRESHNESS DECAY (owner's rule, from the 1 Dec 2026 check-in; earlier boards are
+// reproduced as published). A player's latest GHIN/GA check-in counts in full for
+// POWER_RANKING_FRESH_DAYS, then fades linearly to nothing over the next
+// POWER_RANKING_FADE_DAYS: the form and trend credit, and the rounds behind the
+// activity score, are all multiplied by that freshness. No cliffs, no tiers:
+// screenshots that arrive a few weeks late barely move anyone, and a check-in
+// months old stops propping a quiet player up.
+// Rookies (no Annual played) score 0 on the 10% last-Annual component, so missing
+// St George costs them that 10% and nothing more. A player flagged `inactive` in
+// players.json (e.g. injured) scores 0 on activity while the flag is set.
+export const POWER_RANKING_DECAY_FROM = '2026-12-01';
+export const POWER_RANKING_FRESH_DAYS = 30;
+export const POWER_RANKING_FADE_DAYS = 90;
+const freshnessAt = (asOf, date) => {
+  const age = (dparse(asOf) - dparse(date)) / DAY_MS;
+  return Math.max(0, Math.min(1, 1 - (age - POWER_RANKING_FRESH_DAYS) / POWER_RANKING_FADE_DAYS));
+};
 
 const DAY_MS = 86400000;
 const dparse = (s) => Date.parse(s);
@@ -1079,10 +1085,7 @@ function powerMetrics(pid, asOf) {
   // form / activity / note fields keep coming from the latest real GHIN check-in.
   const ghin = [...snaps].reverse().find((s) => s.source !== 'rsvp') ?? latest;
   // form: index − recent avg differential (positive ⇒ scoring better than their number)
-  let form = ghin.avgDifferential != null ? round1(ghin.index - ghin.avgDifferential) : null;
-  const playingFirst = !!asOf && asOf >= POWER_RANKING_PLAYING_FIRST_FROM;
-  const ghinFresh = !asOf || dparse(asOf) - dparse(ghin.date) <= POWER_RANKING_STALE_DAYS * DAY_MS;
-  if (playingFirst && !ghinFresh) form = null;           // old differentials aren't current form
+  const form = ghin.avgDifferential != null ? round1(ghin.index - ghin.avgDifferential) : null;
   // trend: how far the index moved to reach today (positive ⇒ index fell ⇒ improving).
   // Prefer the earliest snapshot inside the 90-day window; but if the only prior
   // check-in predates the window (common on the FIRST real check-in after a long
@@ -1097,8 +1100,6 @@ function powerMetrics(pid, asOf) {
   if (activity == null && inWindow.some((s) => s.rounds != null)) {
     activity = inWindow.reduce((n, s) => n + (s.rounds || 0), 0);
   }
-  if (playingFirst && !ghinFresh && activity != null) activity = 0;   // those rounds have expired
-  const playing = playingFirst && ghinFresh && activity != null && activity > 0;
   // last tournament points %
   const car = careerStats(pid);
   const lastApp = car.appearances[car.appearances.length - 1] || null;
@@ -1107,8 +1108,14 @@ function powerMetrics(pid, asOf) {
     const { earned, available } = tournamentPointsFor(lastApp.tournament.id, pid);
     lastTournamentPct = available ? round1(pct(earned, available)) : null;
   }
+  // Freshness decay + inactive flag (from POWER_RANKING_DECAY_FROM; see above).
+  const decay = !!asOf && asOf >= POWER_RANKING_DECAY_FROM;
+  const freshness = decay ? freshnessAt(asOf, ghin.date) : 1;
+  const inactive = playerById[pid]?.inactive ?? null;
+  const activityScore = activity == null ? null
+    : decay && inactive ? 0 : decay ? Math.round(activity * freshness * 100) / 100 : activity;
   return { hasData: true, snaps, index, form, trend, activity, lastTournamentPct,
-    playingFirst, playing, rookie: !lastApp,
+    decay, freshness, inactive, activityScore, rookie: !lastApp,
     avgDifferential: ghin.avgDifferential ?? null,
     seedIndex: snaps[0].index,                                   // first snapshot = the tournament seed
     prevIndex: snaps.length > 1 ? snaps[snaps.length - 2].index : null,
@@ -1144,7 +1151,7 @@ function rankingAsOf(asOf) {
   const W = POWER_RANKING_WEIGHTS;
   const formN     = normalise(metrics.map((x) => ({ id: x.playerId, v: x.m.form })));
   const trendN    = normalise(metrics.map((x) => ({ id: x.playerId, v: x.m.trend })));
-  const activityN = normalise(metrics.map((x) => ({ id: x.playerId, v: x.m.activity })));
+  const activityN = normalise(metrics.map((x) => ({ id: x.playerId, v: x.m.activityScore })));
   const lastN     = normalise(metrics.map((x) => ({ id: x.playerId, v: x.m.lastTournamentPct })));
 
   const rows = metrics.map(({ playerId, m }) => {
@@ -1153,9 +1160,14 @@ function rankingAsOf(asOf) {
       { key: 'indexTrend', w: W.indexTrend, n: trendN.get(playerId) },
       { key: 'activity', w: W.activity, n: activityN.get(playerId) },
       { key: 'lastTournament', w: W.lastTournament, n: lastN.get(playerId) },
-    ].filter((c) => c.n != null)
-      // Playing first: a rookie is rated on form vs index alone (when he has it).
-      .filter((c, _, all) => !(m.playingFirst && m.rookie && all.some((x) => x.key === 'recentForm')) || c.key === 'recentForm');
+    ].map((c) => {
+      if (!m.decay) return c;
+      // fade form + trend credit with the check-in's age (activity is faded in the raw rounds)
+      if ((c.key === 'recentForm' || c.key === 'indexTrend') && c.n != null) return { ...c, n: c.n * m.freshness };
+      // a rookie with real scores to rate scores 0 on last Annual: it costs him that 10%, never more
+      if (c.key === 'lastTournament' && c.n == null && m.rookie && (m.form != null || (m.activityScore ?? 0) > 0)) return { ...c, n: 0 };
+      return c;
+    }).filter((c) => c.n != null);
     const totalW = comps.reduce((s, c) => s + c.w, 0);
     const score = totalW > 0 ? round1((comps.reduce((s, c) => s + c.w * c.n, 0) / totalW) * 100) : 0;
     return { playerId, score, metrics: m, weightsUsed: comps.map((c) => c.key) };
@@ -1167,11 +1179,7 @@ function rankingAsOf(asOf) {
   // (3). So a stale result-rider can't sit above someone posting fresh scores, and
   // a ghost (checked in but nothing to go on) sinks to the bottom until they post.
   const isLive = (m) => (m.activity != null && m.activity > 0) || m.trend != null;
-  // Playing first (from POWER_RANKING_PLAYING_FIRST_FROM): tier 0 is only players
-  // posting rounds NOW; everyone else with a trend or an Annual is tier 1.
-  const tierOf = (m) => !m.hasData ? 3
-    : m.playingFirst ? (m.playing ? 0 : (m.trend != null || m.lastTournamentPct != null) ? 1 : 2)
-    : isLive(m) ? 0 : (m.lastTournamentPct != null ? 1 : 2);
+  const tierOf = (m) => !m.hasData ? 3 : isLive(m) ? 0 : (m.lastTournamentPct != null ? 1 : 2);
   rows.sort((a, b) =>
     tierOf(a.metrics) - tierOf(b.metrics) ||
     b.score - a.score ||
@@ -1225,6 +1233,8 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function powerHeadline(b) {
   if (!b.hasData) return 'No data';
+  if (b.inactive?.reason === 'injured') return 'Out injured';
+  if (b.inactive) return 'Inactive';
   if (b.ghost) return 'Ghost';
   if (b.stale) return 'Gone quiet';
   if (b.seedOnly) return 'Seed data';
@@ -1355,7 +1365,7 @@ export function powerRankings() {
       sinceSeed, sinceLast, indexDir,
       sinceLabel: isRookie ? `since ${playerById[r.playerId].name.split(' ')[0]}'s first check-in` : 'since St George',
       rounds: m.activity, avgDifferential: m.avgDifferential,
-      lastTournamentPct: m.lastTournamentPct, weeksSince,
+      lastTournamentPct: m.lastTournamentPct, weeksSince, inactive: m.inactive,
     };
 
     return {
@@ -1382,6 +1392,8 @@ export function powerRankings() {
       note: m.note,
       movement, movementBy,
       stale, ghost,
+      inactive: m.inactive,         // players.json flag, e.g. { reason: 'injured', note }
+      freshness: m.freshness,       // 1 = fresh check-in, fading to 0 as it ages (decay boards only)
       weightsUsed: r.weightsUsed,
       hasData: m.hasData,
       verdict: ghost ? 'Awaiting first posted round' : powerVerdict(m, dataAsOf, !hasRealData),

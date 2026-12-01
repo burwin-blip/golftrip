@@ -910,16 +910,24 @@ before `OFFICIAL_OVER_RSVP_FROM` (data.js) use `allHandicapSnapshots`, so earlie
 boards are reproduced exactly as published. **Movement arrows** compare with the
 board as it stood just before the latest GHIN check-in. **"Last updated"** shows the
 latest GHIN check-in date (`checkInAsOf`), not RSVP days.
-**Playing first (owner's rule, from the 1 Dec 2026 check-in;
-`POWER_RANKING_PLAYING_FIRST_FROM`, earlier boards unchanged):** rounds and
-differentials only count while their check-in is fresh (≤ `POWER_RANKING_STALE_DAYS`
-old), so an old check-in's rounds expire (Michael Herring's August 13 rounds stopped
-carrying him at #1). Anyone posting rounds NOW ranks above everyone who isn't
-(tier 0), whatever their trip history. **Rookies** (no Annual played) are rated on
-recent form vs index ONLY, so no St George result and no index history can't move
-them; with no current form they fall back to what they have. A rookie's FIRST GHIN
-entry (no seed before it) counts as official and replaces his RSVP number
-(`officialCheckIns` in data.js = any file entry after the seed date).
+**NEVER change the ranking methodology without asking the owner first** (owner's
+rule, Dec 2026). Weights, tiers, decay, eligibility, what counts as a round: propose
+the change with a simulated before/after board and wait for a yes. Data entry
+(snapshots, notes, the `inactive` flag) needs no permission.
+**Freshness decay (owner's rule, from the 1 Dec 2026 check-in;
+`POWER_RANKING_DECAY_FROM`, earlier boards unchanged):** no hard tiers, no cliffs.
+A player's latest GHIN/GA check-in counts in full for `POWER_RANKING_FRESH_DAYS`
+(30), then fades linearly to nothing over `POWER_RANKING_FADE_DAYS` (90): the form
+and trend credit and the rounds behind activity are multiplied by that freshness.
+Late screenshots barely move anyone; a months-old check-in stops propping a quiet
+player up. **Rookies** (no Annual) score 0 on the 10% last-Annual component, so
+missing St George costs them exactly that 10%. A rookie's FIRST GHIN entry (no seed
+before it) counts as official and replaces his RSVP number (`officialCheckIns` in
+data.js = any file entry after the seed date).
+**Injured / inactive flag** (hand-set in `players.json`, preserved by gen_data.py):
+`"inactive": { "reason": "injured" | "inactive", "note": "…" }`. While set, the
+player scores 0 on activity and his board row shows an "Out injured" / "Inactive"
+tag with the note. Delete the field to clear it.
 **Commissioner's adjustment** (owner's rule, in `rankingAsOf()`): Ben Urwin can
 never be #1. If he computes top, he swaps with #2, on every board so the arrows
 stay consistent. It's deliberate and deliberately not shown on the site; delete

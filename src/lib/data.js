@@ -32,6 +32,14 @@ const rsvp = Object.values(rsvpFiles)[0] ?? { tournamentId: null, players: [], s
 
 const players = (() => {
   const handSet = rawPlayers.filter((p) => 'confirmedFor' in p).map((p) => p.id);
+  // Optional hand-set "inactive" flag (power rankings): { reason: "injured" | "inactive", note: "…" }.
+  for (const p of rawPlayers) {
+    if (p.inactive == null) continue;
+    const v = p.inactive;
+    if (typeof v !== 'object' || Array.isArray(v) || !['injured', 'inactive'].includes(v.reason) || (v.note != null && typeof v.note !== 'string')) {
+      throw new Error(`data/players.json: "${p.id}" → "inactive" must look like { "reason": "injured", "note": "Out injured — …" } (reason "injured" or "inactive"; remove the field to clear it). Got ${JSON.stringify(v)}.`);
+    }
+  }
   if (handSet.length) {
     throw new Error(
       `data/players.json: "confirmedFor" is set by hand on ${handSet.join(', ')}. ` +

@@ -350,5 +350,15 @@
     "rounds": 6,
     "avgDifferential": 20.1,
     "note": "GA Handicap app. Down from 18.0: 18.8 → 18.6 → 18.0 → 17.7 (read from the app's prior-handicap column, accurate to ~0.1). Most active this check-in: 23.0 (16 Nov, Cumberland), 21.3 (11 Nov), 17.1 (21 Oct, Hawks Nest, his best, better than his index), 23.9 (12 Oct), 20.1 (5 Oct), 15.3 (28 Sep)."
+  },
+  {
+    "player": "michael-herring",
+    "date": "2026-12-01",
+    "system": "ga",
+    "index": 9.9,
+    "homeClub": "Elanora CC",
+    "rounds": 11,
+    "avgDifferential": 13.1,
+    "note": "The reigning Champion Golfer is grinding: huge volume across Royal Sydney, Royal Canberra, Barwon Heads, Elanora and Federal, with flashes of sharp (7.8, 8.5) amid streaky scoring. GA Handicap app; index read from the prior-handicap column (~0.1): 9.0 → 8.9 → 9.2 → 10.7 → 9.9. Differentials, newest first: 15.5 (29 Nov, Royal Canberra), 12.2 (20 Nov, Royal Sydney), 8.5 (17 Nov, Barwon Heads), 12.2 (11 Nov, Royal Sydney), 7.8 (4 Nov, Royal Sydney, his best), 9.3 (31 Oct, Elanora), 14.4 (28 Oct, Elanora), 20.2 (21 Oct, Royal Sydney), 9.6 (14 Oct, Royal Sydney), 17.4 (9 Oct), 17.2 (7 Oct). One voided round (18 Oct) excluded."
   }
 ]

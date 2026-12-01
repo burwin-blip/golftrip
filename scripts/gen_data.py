@@ -91,6 +91,7 @@ for r in rows("DB Players"):
         "ghin": prev.get("ghin"),                 # hand-maintained; preserved on regen
         "system": prev.get("system", "ghin"),     # handicap system: "ghin" | "ga"; hand-maintained
         **({"invitedFor": prev["invitedFor"]} if prev.get("invitedFor") else {}),  # hand-maintained; preserved on regen
+        **({"inactive": prev["inactive"]} if prev.get("inactive") else {}),  # injured/inactive flag (power rankings); hand-maintained
     })
 dump("players.json", players)
 

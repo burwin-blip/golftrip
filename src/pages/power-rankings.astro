@@ -141,8 +141,9 @@ const MOVE = {
                   {r.teamId && <TeamLogo teamId={r.teamId} size={22} />}
                   <a class="pr-name" href={`/players/${r.player.slug}`}>{r.player.name}</a>
                   {r.isRookie && <span class="pr-rookie" title="Rookie — debuts 2027">(R)</span>}
-                  <span class:list={['pr-head', dir.cls]}>{r.headline}</span>
+                  <span class:list={['pr-head', r.inactive ? 'inactive' : dir.cls]}>{r.headline}</span>
                 </div>
+                {r.inactive?.note && <p class="pr-inactive">{r.inactive.note}</p>}
                 <p class="pr-blurb">{r.blurb}</p>
                 {r.note && !/^Seed\b/.test(r.note) && <p class="pr-note">“{r.note}”</p>}
               </div>
@@ -229,6 +230,8 @@ const MOVE = {
   .pr-head.falling { color: var(--wp-ink); background: var(--wp-soft); }
   .pr-head.rising { color: var(--terra-ink); background: color-mix(in srgb, var(--terra) 15%, transparent); }
   .pr-head.flat { color: var(--muted); background: var(--panel-2); }
+  .pr-head.inactive { color: var(--navy-ink); background: color-mix(in srgb, var(--navy-ink) 10%, transparent); }
+  .pr-inactive { font-size: .85rem; font-weight: 600; color: var(--navy-ink); margin-top: .4rem; padding: .35rem .6rem; border-radius: 8px; background: color-mix(in srgb, var(--navy-ink) 7%, transparent); max-width: 62ch; }
   .pr-blurb { font-size: .92rem; line-height: 1.5; color: var(--text); margin-top: .4rem; max-width: 62ch; }
   .pr-note { font-size: .82rem; font-style: italic; color: var(--muted); margin-top: .4rem; padding-left: .7rem; border-left: 2px solid color-mix(in srgb, var(--gold-bright) 45%, transparent); max-width: 62ch; }
 
