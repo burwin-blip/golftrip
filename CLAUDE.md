@@ -924,6 +924,15 @@ player up. **Rookies** (no Annual) score 0 on the 10% last-Annual component, so
 missing St George costs them exactly that 10%. A rookie's FIRST GHIN entry (no seed
 before it) counts as official and replaces his RSVP number (`officialCheckIns` in
 data.js = any file entry after the seed date).
+**Confidence-weighted form (owner-approved methodology change, Dec 2026; decay
+boards only):** the 40% form score scales with the rounds behind it: full at
+`POWER_RANKING_FORM_FULL_ROUNDS` (4)+ rounds, proportionally less below (1 round =
+25%), the rest falling back to neutral (mid-field, 0.5 on the percentile scale).
+Sample size, applied to everyone: one hot or cold round (Ed Nelson's estimated
+8.5, Anthony Herring's lone November 80) can only nudge a player.
+**Estimated rounds** (e.g. a verified Hole19 card not posted to GHIN) may go in a
+snapshot's `rounds`/`avgDifferential`, but the note must say the differential is
+an estimate, not official.
 **Injured / inactive flag** (hand-set in `players.json`, preserved by gen_data.py):
 `"inactive": { "reason": "injured" | "inactive", "note": "…" }`. While set, the
 player scores 0 on activity and his board row shows an "Out injured" / "Inactive"

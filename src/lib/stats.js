@@ -1056,6 +1056,12 @@ export const POWER_RANKING_STALE_DAYS = 35;  // a check-in older than this (vs t
 export const POWER_RANKING_DECAY_FROM = '2026-12-01';
 export const POWER_RANKING_FRESH_DAYS = 30;
 export const POWER_RANKING_FADE_DAYS = 90;
+// CONFIDENCE-WEIGHTED FORM (owner-approved methodology change, Dec 2026; decay
+// boards only). The form score counts in full when POWER_RANKING_FORM_FULL_ROUNDS+
+// rounds back it, proportionally less below that (1 round = 25%). The unused part
+// falls back to neutral: the middle of the field (0.5 on the percentile scale), so
+// one hot or cold round can only nudge a player. Sample size, applied to everyone.
+export const POWER_RANKING_FORM_FULL_ROUNDS = 4;
 const freshnessAt = (asOf, date) => {
   const age = (dparse(asOf) - dparse(date)) / DAY_MS;
   return Math.max(0, Math.min(1, 1 - (age - POWER_RANKING_FRESH_DAYS) / POWER_RANKING_FADE_DAYS));
@@ -1163,7 +1169,11 @@ function rankingAsOf(asOf) {
     ].map((c) => {
       if (!m.decay) return c;
       // fade form + trend credit with the check-in's age (activity is faded in the raw rounds)
-      if ((c.key === 'recentForm' || c.key === 'indexTrend') && c.n != null) return { ...c, n: c.n * m.freshness };
+      if (c.key === 'recentForm' && c.n != null) {
+        const conf = Math.min(1, (m.activity ?? 0) / POWER_RANKING_FORM_FULL_ROUNDS);
+        return { ...c, n: (0.5 + conf * (c.n - 0.5)) * m.freshness };
+      }
+      if (c.key === 'indexTrend' && c.n != null) return { ...c, n: c.n * m.freshness };
       // a rookie with real scores to rate scores 0 on last Annual: it costs him that 10%, never more
       if (c.key === 'lastTournament' && c.n == null && m.rookie && (m.form != null || (m.activityScore ?? 0) > 0)) return { ...c, n: 0 };
       return c;
@@ -1286,7 +1296,8 @@ function powerBlurb(b) {
   let diff = null;
   if (b.avgDifferential != null) {
     const gap = b.avgDifferential - b.index;
-    if (gap <= 2) diff = `${his} differentials are averaging ${b.avgDifferential}, right around ${his} number`;
+    if (gap <= -1) diff = `${his} differentials are averaging ${b.avgDifferential}, better than ${his} ${b.index} index`;
+    else if (gap <= 2) diff = `${his} differentials are averaging ${b.avgDifferential}, right around ${his} number`;
     else if (gap <= 4) diff = `${his} differentials are averaging ${b.avgDifferential}, a touch above ${his} ${b.index} baseline`;
     else diff = `${his} differentials are averaging ${b.avgDifferential}, still well north of ${his} ${b.index} baseline`;
   }
