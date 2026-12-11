@@ -109,7 +109,7 @@ export async function submitPick(key, body, { env = process.env } = {}) {
     if (!available(doc).includes(playerId)) throw new DraftError('That player isn’t available.', 409);
     const last = pickNo === doc.order.length;
     // A player with a reveal video gets it played between the countdown and the
-    // slam; the next clock (and the finale) wait for it. Capped at 30s.
+    // slam; the next clock (and the finale) wait for it. The full video length (2:00 safety ceiling, VIDEO_MAX_MS).
     const video = revealVideoFor(playerId);
     const revealAt = now + REVEAL_MS, slamAt = revealAt + (video?.ms ?? 0), doneAt = slamAt + SLAM_MS;
     const next = {

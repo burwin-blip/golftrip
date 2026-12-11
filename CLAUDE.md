@@ -726,7 +726,8 @@ shells that poll the API (every state change is server-side, in Redis):
 `astro dev` / `astro build`) reads each clip's length from its MP4 header and writes
 `src/lib/draft-videos.generated.json` (gitignored); `src/lib/draft-videos.js` reads it
 through a Vite glob (missing file = no videos). At lock time the server reserves
-`min(length, 30s)` as a **`video` phase** between "THE PICK IS IN" and the slam
+the clip's FULL length (owner, Dec 2026: no 30s cap any more; only a 2:00 safety
+ceiling, `VIDEO_MAX_MS` in draft-shared.js, so a wrong file can't hold the draft hostage) as a **`video` phase** between "THE PICK IS IN" and the slam
 (`reveal.slamAt`, `reveal.video`), so the next clock and the finale wait for it on
 every screen; RESUME shifts `slamAt`/`finaleAt` too. The board preloads every
 remaining player's clip into memory as soon as the participants are known (one at a
@@ -747,12 +748,12 @@ turn on sound for the reveal videos" while any remaining player has a video and
 plays muted until then. Captains see "pick is in · revealing on the board" (the pick
 stays hidden); the console says the video is playing with its time left. Mock and
 real behave identically. Tested in a mock draft: video with/without sound, a corrupt
-file, a deleted (404) file, a player without a video, the 30s cap, a board opened
+file, a deleted (404) file, a player without a video, the 2:00 ceiling, a 42.5s clip playing to its last frame then the slam (Dec 2026; a 0.5s tail, `VIDEO_TAIL_MS`, covers playback starting a beat late — without it the slam clipped ~0.2s), a board opened
 mid-reveal. (This is the one sound on the board; the old synthesised effects stay
 removed.)
 
 **Captain intros (Nov 2026):** `captain-<player-id>.mp4` in the same folder (same
-scan, same rules, 30s cap; `captainVideoFor()` in draft-videos.js). START schedules
+scan, same rules, full length with the 2:00 ceiling; `captainVideoFor()` in draft-videos.js). START schedules
 `doc.intro` server-side (`introSchedule()` in draft-shared.js: "YOUR CAPTAINS" 3s, then
 per captain in DRAFT order — the first picker first — an intro card 3.5s, their video
 if any, a card slam 3s) and sets pick 1's `clock.startsAt = intro.endsAt`, so no clock

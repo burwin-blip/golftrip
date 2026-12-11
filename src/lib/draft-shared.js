@@ -13,10 +13,14 @@ export const DRAFT_TID = 'duel-in-the-desert-2027';
 export const PICK_MS = 120_000;   // 2:00 per pick (a local test run may shorten it; see draft-api.js)
 export const REVEAL_MS = 5_000;   // "THE PICK IS IN" + 5-second countdown
 export const SLAM_MS = 3_000;     // the card slams onto the roster, then the next clock starts
-export const VIDEO_CAP_MS = 30_000;
+// Reveal and captain-intro videos play in FULL, whatever their length (owner, Dec 2026).
+// VIDEO_MAX_MS is only a safety ceiling so a wrong file (a whole round, say) can't
+// hold the draft hostage: anything longer is cut at 2:00 and the card slams.
+export const VIDEO_MAX_MS = 120_000;
+export const VIDEO_TAIL_MS = 500;   // grace after a video's last frame before the slam
 // The captains' introduction (runs when the draft starts, before pick 1's clock):
 // "YOUR CAPTAINS", then per captain (draft order): an intro card, their intro video
-// (if any, capped at 30s), their card slamming onto the team.
+// (if any, played in full; 2:00 safety ceiling), their card slamming onto the team.
 export const INTRO = { titleMs: 3_000, cardMs: 3_500, slamMs: 3_000 };
 
 /**
@@ -42,7 +46,7 @@ export function introStepAt(intro, now) {
   if (!c) return null;
   const step = now < c.videoAt ? 'card' : now < c.slamAt ? 'video' : 'slam';
   return { step, captain: c, index: i, atMs: step === 'video' ? now - c.videoAt : null };
-}   // a player's reveal video (if they have one) plays between the two, capped at 30s
+}   // a player's reveal video (if they have one) plays between the two, in full (2:00 safety ceiling)
 export const MODES = ['real', 'mock'];
 
 // Team colours for the drafted teams — a preset palette that deliberately leaves
